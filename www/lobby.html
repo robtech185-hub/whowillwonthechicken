@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لعب أونلاين — من سيربح الفروجة</title>
+<script src="js/native.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/identity.js"></script>
+<script src="js/push.js"></script>
+<script src="js/skins.js"></script>
+<style>
+@font-face{ font-family:'MyFont'; src:url('line-cartoon.ttf') format('truetype'); }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'MyFont',sans-serif; }
+body{ min-height:100vh; padding:20px 16px 40px; color:#3b2a0a; background:#FFF1C1 url('image/player.png') center/cover fixed; }
+.wrap{ max-width:460px; margin:0 auto; }
+.top{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.back{ border:none; border-radius:14px; padding:10px 16px; font-size:18px; color:#fff; cursor:pointer;
+  background:linear-gradient(135deg,#ff416c,#ff4b2b); box-shadow:0 5px 12px rgba(0,0,0,.3); }
+h1{ font-size:28px; color:#fff; text-shadow:0 2px 6px #000, 0 0 12px #000; }
+.card{ background:rgba(255,255,255,.93); border-radius:18px; padding:16px; margin-bottom:14px; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+.card h2{ font-size:20px; margin-bottom:8px; }
+.card p{ font-size:16px; line-height:1.7; margin-bottom:8px; }
+button.act{ width:100%; border:none; border-radius:14px; padding:14px; font-size:20px; color:#fff; cursor:pointer;
+  background:linear-gradient(135deg,#2e9e4f,#1f7a3a); margin-top:8px; }
+button.blue{ background:linear-gradient(135deg,#2f6fe4,#1d4aa8); }
+button.gray{ background:linear-gradient(135deg,#777,#444); }
+button.act:disabled{ opacity:.5; }
+input{ font-family:Arial,sans-serif !important; width:100%; padding:12px; font-size:24px; text-align:center; direction:ltr;
+  letter-spacing:4px; border:2px solid #d9b04a; border-radius:12px; text-transform:uppercase; }
+.msg{ font-size:16px; margin-top:8px; min-height:22px; }
+.bad{ color:#b71c1c; } .ok{ color:#1f7a3a; } .warn{ color:#8a5a00; }
+#statusBar{ font-size:16px; padding:8px 12px; border-radius:12px; margin-bottom:12px; background:#fff; text-align:center; }
+.code{ direction:ltr; text-align:center; font-size:40px; font-weight:bold; letter-spacing:6px; background:#fff8dc;
+  border:2px dashed #d9b04a; border-radius:12px; padding:12px; margin:8px 0; user-select:all; }
+.slot{ display:flex; align-items:center; gap:12px; padding:10px; border-radius:14px; background:#fff; margin-bottom:8px; border:2px solid #eee; }
+.slot.me{ border-color:#2e9e4f; }
+.slot img{ width:52px; height:52px; border-radius:50%; object-fit:cover; background:#eee; }
+.slot .nm{ flex:1; font-size:20px; }
+.slot .bd{ font-size:15px; padding:4px 10px; border-radius:10px; background:#eee; }
+.slot .bd.rdy{ background:#c9f2d3; color:#1f7a3a; }
+.slot.empty{ opacity:.6; justify-content:center; font-size:18px; }
+.frow{ display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:12px; background:#fff; margin-bottom:6px; border:2px solid #eee; }
+.frow .nm{ flex:1; font-size:19px; word-break:break-word; }
+button.inv{ border:none; border-radius:10px; padding:8px 14px; font-size:16px; color:#fff; cursor:pointer; background:#2f6fe4; }
+button.inv:disabled{ opacity:.5; }
+.hidden{ display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="back" id="btnBack">⬅ رجوع</button>
+    <h1>🌐 لعب أونلاين</h1>
+  </div>
+  <div id="statusBar">...</div>
+
+  <!-- الرئيسية -->
+  <div id="home" class="hidden">
+    <div class="card">
+      <h2>➕ إنشاء غرفة</h2>
+      <p>أنشئ غرفة وشارك رمزها مع صديقك ليلعب ضدك.</p>
+      <button class="act" id="btnCreate">إنشاء غرفة</button>
+    </div>
+    <div class="card">
+      <h2>🔑 الانضمام برمز</h2>
+      <input id="codeIn" maxlength="8" placeholder="XXXXXX" autocomplete="off" autocapitalize="characters">
+      <button class="act blue" id="btnJoin">انضمام</button>
+    </div>
+    <div class="card">
+      <h2>👥 أصدقائي</h2>
+      <p>أضف أصدقاءك وتحدَّهم أو ادعُهم للعب.</p>
+      <button class="act blue" onclick="location.href='friends.html'">فتح قائمة الأصدقاء</button>
+    </div>
+    <div class="msg" id="homeMsg"></div>
+  </div>
+
+  <!-- الغرفة -->
+  <div id="roomView" class="hidden">
+    <div class="card">
+      <h2>رمز الغرفة</h2>
+      <div class="code" id="roomCode">------</div>
+      <button class="act blue" id="btnShare">📤 مشاركة الرمز</button>
+    </div>
+    <div class="card">
+      <h2>اللاعبون</h2>
+      <div id="slots"></div>
+      <p id="roomHint" class="warn"></p>
+      <button class="act" id="btnReady">✅ جاهز</button>
+      <button class="act gray" id="btnLeave">🚪 مغادرة الغرفة</button>
+    </div>
+    <div class="card hidden" id="inviteCard">
+      <h2>📩 ادعُ صديقًا</h2>
+      <div id="friendList"></div>
+      <div class="msg" id="invMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function $(id){ return document.getElementById(id); }
+var room = null, pollT = null, startingFlag = false, chan = null, leaving = false;
+var ERR = {
+  not_found: "الرمز غير صحيح", full: "الغرفة ممتلئة", started: "المباراة بدأت بالفعل",
+  no_profile: "تعذر تحميل ملفك، حاول مرة أخرى", not_member: "لم تعد في هذه الغرفة"
+};
+function show(id){ ["home","roomView"].forEach(function(x){ $(x).classList.toggle("hidden", x !== id); }); }
+function status(t){ $("statusBar").textContent = t; }
+function mySkin(){ return (window.Store && Store.get("skin")) || "red"; }
+
+$("btnBack").onclick = function(){ location.href = "index.html"; };
+
+async function init(){
+  if(!Identity.enabled()){ status("الخدمة السحابية غير مفعّلة في هذه النسخة"); return; }
+  status("⏳ جارٍ الاتصال...");
+  var prof = await Identity.init();
+  if(!prof){ status("📴 لا يوجد اتصال — اللعب الأونلاين يحتاج إنترنت"); return; }
+  status("✅ متصل — أنت: " + prof.display_name);
+
+  var rid = new URLSearchParams(location.search).get("room") || sessionStorage.getItem("lastRoom");
+  if(rid){
+    try{
+      var r = await Identity.rpc("get_room", { p_room: rid });
+      if(r && r.ok){ enterRoom(r); return; }
+    }catch(e){}
+    sessionStorage.removeItem("lastRoom");
+  }
+  show("home");
+}
+
+// ---------- الرئيسية ----------
+$("btnCreate").onclick = async function(){
+  $("homeMsg").textContent = ""; $("btnCreate").disabled = true;
+  try{
+    var r = await Identity.rpc("create_room", { p_skin: mySkin() });
+    if(r && r.ok) enterRoom(r); else $("homeMsg").textContent = ERR[r && r.error] || "تعذر إنشاء الغرفة";
+  }catch(e){ $("homeMsg").textContent = "تعذر الاتصال. حاول مرة أخرى."; }
+  $("btnCreate").disabled = false;
+};
+$("btnJoin").onclick = async function(){
+  var code = $("codeIn").value.trim();
+  if(code.replace(/[^A-Za-z0-9]/g, "").length !== 6){ $("homeMsg").textContent = "الرمز يتكون من 6 خانات"; return; }
+  $("homeMsg").textContent = ""; $("btnJoin").disabled = true;
+  try{
+    var r = await Identity.rpc("join_room", { p_code: code, p_skin: mySkin() });
+    if(r && r.ok){ enterRoom(r); ping(); } else $("homeMsg").textContent = ERR[r && r.error] || "تعذر الانضمام";
+  }catch(e){ $("homeMsg").textContent = "تعذر الاتصال. حاول مرة أخرى."; }
+  $("btnJoin").disabled = false;
+};
+
+// ---------- الغرفة ----------
+var friends = [];
+var INVERR = {
+  not_friends: "هذا اللاعب ليس في أصدقائك", already_in: "هو في الغرفة بالفعل", full: "الغرفة ممتلئة",
+  started: "المباراة بدأت", too_soon: "انتظر لحظات قبل دعوة جديدة", too_many: "أرسلت دعوات كثيرة، حاول لاحقًا",
+  not_member: "لم تعد في هذه الغرفة"
+};
+async function loadFriends(){
+  try{
+    var r = await Identity.rpc("list_friends");
+    if(r && r.ok){ friends = r.friends || []; renderFriends(); if(room) render(); }
+  }catch(e){}
+}
+function renderFriends(){
+  var box = $("friendList"); box.textContent = "";
+  friends.forEach(function(f){
+    var row = document.createElement("div"); row.className = "frow";
+    var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = f.name || "لاعب"; row.appendChild(nm);
+    var b = document.createElement("button"); b.className = "inv"; b.textContent = "دعوة";
+    b.onclick = function(){ invite(f, b); };
+    row.appendChild(b); box.appendChild(row);
+  });
+}
+async function invite(f, b){
+  if(!room) return;
+  b.disabled = true; $("invMsg").textContent = ""; $("invMsg").className = "msg";
+  try{
+    var r = await Identity.rpc("send_invite", { p_friend: f.id, p_room: room.room.id });
+    if(r && r.ok){ $("invMsg").textContent = "تم إرسال الدعوة إلى " + (f.name || "صديقك") + " ✅"; $("invMsg").className = "msg ok"; setTimeout(function(){ b.disabled = false; }, 20000); return; }
+    $("invMsg").textContent = INVERR[r && r.error] || "تعذر إرسال الدعوة"; $("invMsg").className = "msg bad";
+  }catch(e){ $("invMsg").textContent = "تعذر الاتصال. حاول مرة أخرى."; $("invMsg").className = "msg bad"; }
+  b.disabled = false;
+}
+
+function enterRoom(r){
+  room = r; leaving = false;
+  loadFriends();
+  sessionStorage.setItem("lastRoom", r.room.id);
+  show("roomView");
+  openChannel();
+  render();
+  handle(r);
+  schedulePoll();
+}
+function openChannel(){
+  closeChannel();
+  try{
+    var c = Identity.client();
+    chan = c.channel("room:" + room.room.id, { config: { broadcast: { self: false } } });
+    chan.on("broadcast", { event: "ping" }, function(){ refresh(); });
+    chan.subscribe();
+  }catch(e){ chan = null; }
+}
+function closeChannel(){
+  try{ if(chan){ Identity.client().removeChannel(chan); } }catch(e){}
+  chan = null;
+}
+function ping(){ try{ if(chan) chan.send({ type: "broadcast", event: "ping", payload: {} }); }catch(e){} }
+
+function me(){ return (room.players || []).filter(function(p){ return p.is_me; })[0]; }
+
+function render(){
+  $("roomCode").textContent = room.room.code;
+  var box = $("slots"); box.textContent = "";
+  var ps = room.players || [];
+  for(var i = 0; i < 2; i++){
+    var p = ps[i], d = document.createElement("div");
+    if(!p){
+      d.className = "slot empty"; d.textContent = "⏳ في انتظار لاعب...";
+    } else {
+      d.className = "slot" + (p.is_me ? " me" : "");
+      var img = document.createElement("img"); img.src = skinImg(p.skin); d.appendChild(img);
+      var nm = document.createElement("div"); nm.className = "nm";
+      nm.textContent = p.name + (p.is_me ? " (أنت)" : "") + (p.is_host ? " 👑" : ""); d.appendChild(nm);
+      var bd = document.createElement("div"); bd.className = "bd" + (p.ready ? " rdy" : "");
+      bd.textContent = p.ready ? "جاهز ✅" : "غير جاهز"; d.appendChild(bd);
+    }
+    box.appendChild(d);
+  }
+  var m = me(), two = ps.length === 2;
+  $("inviteCard").classList.toggle("hidden", two || !friends.length);
+  $("btnReady").textContent = (m && m.ready) ? "↩️ إلغاء الجاهزية" : "✅ جاهز";
+  $("btnReady").disabled = !two;
+  $("roomHint").textContent = !two ? "شارك الرمز مع صديقك. اللعب يبدأ عندما يصبح الطرفان جاهزين."
+    : (m && m.ready ? "في انتظار جاهزية المنافس..." : "اضغط «جاهز» عندما تكون مستعدًا.");
+}
+
+function handle(r){
+  if(!r) return;
+  if(r.ok === false){
+    if(r.error === "not_member" && !leaving){ goHome("لم تعد في هذه الغرفة"); }
+    return;
+  }
+  room = r; render();
+  var m = r.match;
+  if(r.room.status === "playing" && m && m.status === "playing"){ goGame(r); return; }
+
+  var ps = r.players || [];
+  var all = ps.length === 2 && ps.every(function(p){ return p.ready; });
+  var host = ps.filter(function(p){ return p.is_host && p.is_me; }).length === 1;
+  if(r.room.status === "waiting" && all && host && !startingFlag){
+    startingFlag = true;
+    Identity.rpc("start_match", { p_room: r.room.id }).then(function(x){ handle(x); ping(); })
+      .catch(function(){}).then(function(){ setTimeout(function(){ startingFlag = false; }, 2500); });
+  }
+}
+
+async function refresh(){
+  if(!room || leaving) return;
+  try{ handle(await Identity.rpc("get_room", { p_room: room.room.id })); }catch(e){}
+}
+function schedulePoll(){
+  clearTimeout(pollT);
+  pollT = setTimeout(async function(){ await refresh(); if(room && !leaving) schedulePoll(); }, 2000);
+}
+
+function goGame(r){
+  var m = r.match, ps = r.players;
+  var mine = ps.filter(function(p){ return p.is_me; })[0];
+  var opp  = ps.filter(function(p){ return !p.is_me; })[0];
+  if(!mine || !opp) return;
+  clearTimeout(pollT); closeChannel(); leaving = true;
+  sessionStorage.setItem("onlineMatch", JSON.stringify({
+    matchId: m.id, roomId: r.room.id, startAtMs: m.started_at_ms, offsetMs: Identity.getOffset(),
+    me: { profile_id: mine.profile_id, name: mine.name, skin: mine.skin },
+    opp: { profile_id: opp.profile_id, name: opp.name, skin: opp.skin }
+  }));
+  location.href = "game.html?mode=online";
+}
+function goHome(msg){
+  clearTimeout(pollT); closeChannel(); room = null;
+  sessionStorage.removeItem("lastRoom");
+  show("home"); $("homeMsg").textContent = msg || "";
+}
+
+$("btnReady").onclick = async function(){
+  var m = me(); if(!m) return;
+  $("btnReady").disabled = true;
+  try{
+    var r = await Identity.rpc("set_ready", { p_room: room.room.id, p_ready: !m.ready, p_skin: mySkin() });
+    handle(r); ping();
+  }catch(e){}
+  render();
+};
+$("btnLeave").onclick = async function(){
+  leaving = true; var id = room && room.room.id;
+  try{ if(id) await Identity.rpc("leave_room", { p_room: id }); ping(); }catch(e){}
+  goHome("");
+};
+$("btnShare").onclick = async function(){
+  var text = "تعال العب معي «من سيربح الفروجة»! رمز الغرفة: " + room.room.code;
+  try{
+    var P = (window.Capacitor && Capacitor.Plugins) || {};
+    if(P.Share && window.IS_NATIVE){ await P.Share.share({ text: text, dialogTitle: "مشاركة رمز الغرفة" }); return; }
+    if(navigator.share){ await navigator.share({ text: text }); return; }
+    if(navigator.clipboard){ await navigator.clipboard.writeText(text); $("roomHint").textContent = "تم نسخ الرمز ✅"; }
+  }catch(e){}
+};
+window.addEventListener("pagehide", function(){ clearTimeout(pollT); });
+init();
+</script>
+</body>
+</html>

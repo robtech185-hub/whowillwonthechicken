@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الأصدقاء — من سيربح الفروجة</title>
+<script src="js/native.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/identity.js"></script>
+<script src="js/push.js"></script>
+<style>
+@font-face{ font-family:'MyFont'; src:url('line-cartoon.ttf') format('truetype'); }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'MyFont',sans-serif; }
+body{ min-height:100vh; padding:20px 16px 40px; color:#3b2a0a; background:#FFF1C1 url('image/player.png') center/cover fixed; }
+.wrap{ max-width:460px; margin:0 auto; }
+.top{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.back{ border:none; border-radius:14px; padding:10px 16px; font-size:18px; color:#fff; cursor:pointer;
+  background:linear-gradient(135deg,#ff416c,#ff4b2b); box-shadow:0 5px 12px rgba(0,0,0,.3); }
+h1{ font-size:28px; color:#fff; text-shadow:0 2px 6px #000, 0 0 12px #000; }
+.card{ background:rgba(255,255,255,.93); border-radius:18px; padding:16px; margin-bottom:14px; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+.card h2{ font-size:20px; margin-bottom:8px; }
+.card p{ font-size:16px; line-height:1.7; margin-bottom:8px; }
+button.act{ width:100%; border:none; border-radius:14px; padding:13px; font-size:19px; color:#fff; cursor:pointer;
+  background:linear-gradient(135deg,#2e9e4f,#1f7a3a); margin-top:8px; }
+button.blue{ background:linear-gradient(135deg,#2f6fe4,#1d4aa8); }
+button.act:disabled, button.sm:disabled{ opacity:.5; }
+input{ font-family:Arial,sans-serif !important; width:100%; padding:12px; font-size:22px; text-align:center; direction:ltr;
+  letter-spacing:3px; border:2px solid #d9b04a; border-radius:12px; text-transform:uppercase; }
+.msg{ font-size:16px; margin-top:8px; min-height:22px; }
+.bad{ color:#b71c1c; } .ok{ color:#1f7a3a; } .warn{ color:#8a5a00; }
+#statusBar{ font-size:16px; padding:8px 12px; border-radius:12px; margin-bottom:12px; background:#fff; text-align:center; }
+.code{ direction:ltr; text-align:center; font-size:30px; font-weight:bold; letter-spacing:3px; background:#fff8dc;
+  border:2px dashed #d9b04a; border-radius:12px; padding:12px; margin:8px 0; user-select:all; }
+.row{ display:flex; align-items:center; gap:8px; padding:10px; border-radius:14px; background:#fff; margin-bottom:8px; border:2px solid #eee; }
+.row .nm{ flex:1; font-size:20px; word-break:break-word; }
+.row .nm small{ display:block; font-size:14px; color:#777; }
+button.sm{ border:none; border-radius:10px; padding:9px 12px; font-size:16px; color:#fff; cursor:pointer; }
+button.sm.g{ background:#2e9e4f; } button.sm.r{ background:#c62828; } button.sm.o{ background:#e08a00; } button.sm.x{ background:#777; }
+.hidden{ display:none; }
+.empty{ text-align:center; color:#777; font-size:17px; padding:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="back" id="btnBack">⬅ رجوع</button>
+    <h1>👥 الأصدقاء</h1>
+  </div>
+  <div id="statusBar">...</div>
+
+  <div class="card">
+    <h2>🆔 رمز الصديق الخاص بك</h2>
+    <div class="code" id="pFriend">—</div>
+    <button class="act blue" id="btnShare">📤 مشاركة رمزي</button>
+  </div>
+
+  <div class="card">
+    <h2>➕ إضافة صديق</h2>
+    <input id="codeIn" maxlength="14" placeholder="رمز الصديق" autocomplete="off" autocapitalize="characters">
+    <button class="act" id="btnAdd">إرسال طلب صداقة</button>
+    <div class="msg" id="addMsg"></div>
+  </div>
+
+  <div class="card hidden" id="inCard">
+    <h2>📩 طلبات صداقة واردة</h2>
+    <div id="inList"></div>
+  </div>
+
+  <div class="card">
+    <h2>🧑‍🤝‍🧑 أصدقائي</h2>
+    <div id="frList"><div class="empty">...</div></div>
+    <div class="msg" id="frMsg"></div>
+  </div>
+
+  <div class="card hidden" id="outCard">
+    <h2>⏳ طلبات أرسلتها</h2>
+    <div id="outList"></div>
+  </div>
+</div>
+
+<script>
+function $(id){ return document.getElementById(id); }
+var data = { friends: [], incoming: [], outgoing: [] }, pollT = null, busy = false;
+var ERR = {
+  not_found: "لا يوجد لاعب بهذا الرمز", self: "هذا رمزك أنت 😄", already_friends: "أنتما صديقان بالفعل",
+  friends_limit: "وصلت للحد الأقصى من الأصدقاء (100)", too_many: "لديك طلبات كثيرة معلّقة، انتظر ردّ أصدقائك",
+  already_sent: "أرسلت طلبًا لهذا اللاعب من قبل", no_profile: "تعذر تحميل ملفك، حاول مرة أخرى",
+  not_friends: "هذا اللاعب ليس في أصدقائك", too_soon: "انتظر لحظات قبل إرسال تحدٍّ جديد", expired: "انتهت صلاحية الطلب",
+  not_member: "تعذر إنشاء الغرفة"
+};
+function status(t){ $("statusBar").textContent = t; }
+function setMsg(id, t, cls){ var e = $(id); e.textContent = t || ""; e.className = "msg " + (cls || ""); }
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function btn(cls, text, fn){ var b = el("button", "sm " + cls, text); b.onclick = function(){ fn(b); }; return b; }
+$("btnBack").onclick = function(){ location.href = "index.html"; };
+
+function render(){
+  // طلبات واردة
+  var inL = $("inList"); inL.textContent = "";
+  $("inCard").classList.toggle("hidden", data.incoming.length === 0);
+  data.incoming.forEach(function(r){
+    var row = el("div", "row"); row.appendChild(el("div", "nm", r.name || "لاعب"));
+    row.appendChild(btn("g", "قبول ✅", function(b){ respond(r, true, b); }));
+    row.appendChild(btn("x", "رفض", function(b){ respond(r, false, b); }));
+    inL.appendChild(row);
+  });
+  // الأصدقاء
+  var fl = $("frList"); fl.textContent = "";
+  if(!data.friends.length){ fl.appendChild(el("div", "empty", "لا يوجد أصدقاء بعد. شارك رمزك أو أضف رمز صديق.")); }
+  data.friends.forEach(function(f){
+    var row = el("div", "row"); row.appendChild(el("div", "nm", f.name || "لاعب"));
+    row.appendChild(btn("o", "⚔️ تحدي", function(b){ challenge(f, b); }));
+    var del = btn("r", "🗑️", function(b){
+      if(!b.dataset.armed){ b.dataset.armed = "1"; b.textContent = "تأكيد؟"; setTimeout(function(){ b.dataset.armed = ""; b.textContent = "🗑️"; }, 4000); return; }
+      removeFriend(f, b);
+    });
+    row.appendChild(del); fl.appendChild(row);
+  });
+  // طلبات مرسلة
+  var ol = $("outList"); ol.textContent = "";
+  $("outCard").classList.toggle("hidden", data.outgoing.length === 0);
+  data.outgoing.forEach(function(r){
+    var row = el("div", "row"); var nm = el("div", "nm", r.name || "لاعب"); nm.appendChild(el("small", "", "في انتظار القبول")); row.appendChild(nm); ol.appendChild(row);
+  });
+}
+
+async function load(){
+  if(busy) return; busy = true;
+  try{
+    var r = await Identity.rpc("list_friends");
+    if(r && r.ok){ data = { friends: r.friends || [], incoming: r.incoming || [], outgoing: r.outgoing || [] }; render(); }
+  }catch(e){}
+  busy = false;
+}
+
+async function init(){
+  if(!Identity.enabled()){ status("الخدمة السحابية غير مفعّلة في هذه النسخة"); return; }
+  status("⏳ جارٍ الاتصال...");
+  var p = Identity.getProfile() || await Identity.init();
+  if(!p){ status("📴 لا يوجد اتصال — الأصدقاء يحتاجون إنترنت"); render(); return; }
+  status("✅ متصل — أنت: " + p.display_name);
+  $("pFriend").textContent = p.friend_code || "—";
+  await load();
+  pollT = setInterval(function(){ if(!document.hidden) load(); }, 15000);
+}
+
+$("btnAdd").onclick = async function(){
+  var code = $("codeIn").value.trim();
+  if(code.replace(/[^A-Za-z0-9]/g, "").length < 4){ setMsg("addMsg", "اكتب رمز الصديق", "bad"); return; }
+  setMsg("addMsg", "جارٍ الإرسال...", ""); $("btnAdd").disabled = true;
+  try{
+    var r = await Identity.rpc("add_friend", { p_code: code });
+    if(r && r.ok){
+      setMsg("addMsg", r.accepted ? ("أصبحتما صديقين ✅ " + (r.name || "")) : ("تم إرسال الطلب إلى " + (r.name || "اللاعب") + " ✅"), "ok");
+      $("codeIn").value = ""; load();
+    } else setMsg("addMsg", ERR[r && r.error] || "تعذر الإرسال", "bad");
+  }catch(e){ setMsg("addMsg", "تعذر الاتصال. حاول مرة أخرى.", "bad"); }
+  $("btnAdd").disabled = false;
+};
+
+async function respond(r, accept, b){
+  b.disabled = true;
+  try{
+    var x = await Identity.rpc("respond_friend_request", { p_id: r.id, p_accept: accept });
+    if(!(x && x.ok)) setMsg("frMsg", ERR[x && x.error] || "تعذر تنفيذ الطلب", "bad");
+  }catch(e){ setMsg("frMsg", "تعذر الاتصال", "bad"); }
+  load();
+}
+async function removeFriend(f, b){
+  b.disabled = true;
+  try{ await Identity.rpc("remove_friend", { p_friend: f.id }); }catch(e){ setMsg("frMsg", "تعذر الاتصال", "bad"); }
+  load();
+}
+async function challenge(f, b){
+  b.disabled = true; setMsg("frMsg", "", "");
+  try{
+    var r = await Identity.rpc("send_challenge", { p_friend: f.id, p_skin: (window.Store && Store.get("skin")) || "red" });
+    if(r && r.ok && r.room){
+      sessionStorage.setItem("lastRoom", r.room.id);
+      location.href = "lobby.html?room=" + encodeURIComponent(r.room.id);
+      return;
+    }
+    setMsg("frMsg", ERR[r && r.error] || "تعذر إرسال التحدي", "bad");
+  }catch(e){ setMsg("frMsg", "تعذر الاتصال. حاول مرة أخرى.", "bad"); }
+  b.disabled = false;
+}
+
+$("btnShare").onclick = async function(){
+  var code = $("pFriend").textContent;
+  if(!code || code === "—") return;
+  var text = "أضفني في لعبة «من سيربح الفروجة»! رمز الصديق: " + code;
+  try{
+    var P = (window.Capacitor && Capacitor.Plugins) || {};
+    if(P.Share && window.IS_NATIVE){ await P.Share.share({ text: text, dialogTitle: "مشاركة رمز الصديق" }); return; }
+    if(navigator.share){ await navigator.share({ text: text }); return; }
+    if(navigator.clipboard){ await navigator.clipboard.writeText(text); setMsg("addMsg", "تم نسخ الرمز ✅", "ok"); }
+  }catch(e){}
+};
+window.addEventListener("faroja-push", load);
+window.addEventListener("pagehide", function(){ clearInterval(pollT); });
+render();
+init();
+</script>
+</body>
+</html>
