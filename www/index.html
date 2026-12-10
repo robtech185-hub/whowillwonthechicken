@@ -152,6 +152,10 @@ body{
 }
 </style>
 <script src="js/native.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/identity.js"></script>
 </head>
 <body>
 
@@ -167,6 +171,10 @@ body{
 
 <button onclick="showPopup()" class="mainBtn">
   🎥 فيديوهات
+</button>
+
+<button onclick="openaccount()" class="mainBtn">
+  👤 حسابي
 </button>
 
 <div id="popup" class="popup">
@@ -234,6 +242,12 @@ sound4.play().catch(function(){});
 sound4.currentTime = 0;
 sound4.play().catch(function(){});
     window.location.href = "workgame.html";
+  }
+  function openaccount(){
+    const sound4 = document.getElementById("sound4");
+    sound4.currentTime = 0;
+    sound4.play().catch(function(){});
+    window.location.href = "account.html";
   }
   function opengame(){
     const sound4 = document.getElementById("sound4");
