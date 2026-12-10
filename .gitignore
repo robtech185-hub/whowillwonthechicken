@@ -1,0 +1,8 @@
+node_modules/
+android/
+www/js/vendor/
+*.keystore
+*.jks
+google-services.json
+*firebase-adminsdk*.json
+service-account*.json
