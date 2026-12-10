@@ -4,6 +4,7 @@
 (function(){
   var SCHEMA_KEY = "schemaVersion", SCHEMA = 1;
   var mem = {};
+  var PROGRESS_KEYS = {coins:1, ownedSkins:1, playerSpeed:1, skin:1, ownedRewards:1};
   function ls(){ try { return window.localStorage; } catch(e){ return null; } }
   var Store = {
     get: function(k){
@@ -13,6 +14,11 @@
     set: function(k,v){
       v = String(v); mem[k] = v;
       try { var s = ls(); if(s) s.setItem(k,v); } catch(e){}
+      if(PROGRESS_KEYS[k]){
+        var ver = String(Date.now()); mem.progressVersion = ver;
+        try { var s2 = ls(); if(s2) s2.setItem("progressVersion", ver); } catch(e){}
+        if(window.Identity && window.Identity.scheduleSync) window.Identity.scheduleSync();
+      }
     },
     getJSON: function(k, def){
       try { var v = Store.get(k); return v==null ? def : JSON.parse(v); } catch(e){ return def; }
