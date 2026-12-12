@@ -6,198 +6,167 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>من سيربح الفروجة</title>
 <style>
-  @font-face{
-    font-family: 'MyFont';
-    src: url('line-cartoon.ttf') format('truetype');
-}
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'MyFont',sans-serif;
-}
+  @font-face{ font-family:'MyFont'; src:url('line-cartoon.ttf') format('truetype'); }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'MyFont',sans-serif; -webkit-tap-highlight-color:transparent; }
+html,body{ height:100%; }
 body{
-  height:100vh;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  background-image: url("image/player.png");
-  background-size: cover;
-  background-position: center;
-  overflow-y: hidden;
+  min-height:100vh; min-height:100dvh;
+  background:#07061a url("image/player.png") center/cover no-repeat;
+  overflow:hidden; color:#fff; position:relative;
 }
-
-/* الحاوية تتحول لعمود رأسي */
-.menuButtons{
-  display:flex;
-  flex-direction:column;
-  gap:20px;
-  margin-top:50px;
-  align-items:center;
+/* تعتيم متدرج فوق الصورة ليبرز المحتوى */
+body::before{
+  content:""; position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse at 50% 22%, rgba(255,190,60,.28), transparent 55%),
+    linear-gradient(180deg, rgba(5,4,24,.55) 0%, rgba(5,4,24,.25) 40%, rgba(5,4,24,.78) 100%);
 }
-
-@media (max-height:720px){ .menuButtons{ gap:12px; margin-top:20px; } .mainBtn{ padding:12px 25px; } }
-
-/* زر عصري "خطير" */
-.mainBtn{
-  width:260px;
-  padding:15px 25px;
-  font-size:20px;
-  font-weight:bold;
-  border:none;
-  border-radius:18px;
-  cursor:pointer;
-  color:white;
-
-  background:linear-gradient(135deg,#ff416c,#ff4b2b);
-  box-shadow:0 8px 20px rgba(0,0,0,.35);
-
-  transition:all .3s ease;
-  position:relative;
-  overflow:hidden;
+/* أشعة ضوئية دوّارة خلف الشعار */
+.rays{
+  position:fixed; left:50%; top:24%; width:150vmax; height:150vmax; z-index:0; pointer-events:none;
+  transform:translate(-50%,-50%); opacity:.5;
+  background:repeating-conic-gradient(from 0deg, rgba(255,214,90,.20) 0deg 7deg, transparent 7deg 22deg);
+  -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 62%); mask-image:radial-gradient(circle, #000 0%, transparent 62%);
+  animation:spin 60s linear infinite;
 }
-
-/* تأثير عند المرور */
-.mainBtn:hover{
-  transform:translateY(-6px) scale(1.05);
-  box-shadow:0 12px 30px rgba(0,0,0,.5);
+@keyframes spin{ to{ transform:translate(-50%,-50%) rotate(360deg); } }
+/* طبقة المؤثرات (نجوم + عملات + بيض) */
+#fx{ position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+.sp{ position:absolute; border-radius:50%; background:radial-gradient(circle,#fff,rgba(255,220,120,.9) 40%,transparent 70%);
+  animation:twinkle var(--d,2.4s) ease-in-out infinite; animation-delay:var(--l,0s); opacity:0; }
+@keyframes twinkle{ 0%,100%{ opacity:0; transform:scale(.3);} 50%{ opacity:1; transform:scale(1);} }
+.fall{ position:absolute; top:-70px; width:var(--s,34px); height:var(--s,34px); background:var(--img) center/contain no-repeat;
+  animation:fall var(--d,9s) linear infinite; animation-delay:var(--l,0s); filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+@keyframes fall{
+  0%{ transform:translate3d(0,-10vh,0) rotate(0) rotateY(0); opacity:0; }
+  8%{ opacity:1; }
+  100%{ transform:translate3d(var(--x,30px),112vh,0) rotate(var(--r,360deg)) rotateY(720deg); opacity:.95; }
 }
+/* أضواء ملاعب تتحرك */
+.beam{ position:fixed; top:-10%; width:34vw; height:75vh; z-index:0; pointer-events:none; opacity:.35; mix-blend-mode:screen;
+  background:linear-gradient(180deg, rgba(120,170,255,.75), transparent 85%);
+  clip-path:polygon(42% 0, 58% 0, 100% 100%, 0 100%); transform-origin:50% 0; animation:sweep 7s ease-in-out infinite alternate; }
+.beam.b1{ left:-4vw; --a:-14deg; --b:16deg; } .beam.b2{ right:-4vw; --a:14deg; --b:-16deg; animation-delay:-3.5s; }
+@keyframes sweep{ from{ transform:rotate(var(--a)); } to{ transform:rotate(var(--b)); } }
 
-.rowBtns{ display:flex; gap:10px; }
-.rowBtns .mainBtn{ width:125px; padding:15px 6px; font-size:18px; }
-.badge{ position:absolute; top:5px; left:6px; z-index:2; min-width:22px; height:22px; border-radius:11px; padding:0 6px;
-  background:#fff; color:#d32f2f; font-size:14px; line-height:22px; text-align:center; display:none; }
-@media (max-height:720px){ .rowBtns .mainBtn{ padding:12px 6px; } }
-
-/* لمعة متحركة */
-.mainBtn::before{
-  content:"";
-  position:absolute;
-  top:0;
-  left:-100%;
-  width:100%;
-  height:100%;
-  background:linear-gradient(120deg,transparent,rgba(255,255,255,.4),transparent);
-  transition:0.5s;
+/* ===== الهيكل ===== */
+.wrap{
+  position:relative; z-index:2; height:100vh; height:100dvh; max-width:520px; margin:0 auto;
+  display:flex; flex-direction:column; align-items:center;
+  padding:calc(64px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));
+  gap:clamp(8px,1.6vh,16px);
 }
+/* الشعار */
+.logoBox{ position:relative; flex:0 1 auto; display:flex; justify-content:center; min-height:0; }
+.logo{ height:clamp(130px,29vh,300px); width:auto; max-width:78vw; object-fit:contain; position:relative; z-index:2;
+  animation:float 4s ease-in-out infinite, glow 2.4s ease-in-out infinite alternate; }
+@keyframes float{ 0%,100%{ transform:translateY(0) rotate(-1.2deg);} 50%{ transform:translateY(-10px) rotate(1.2deg);} }
+@keyframes glow{ from{ filter:drop-shadow(0 0 10px rgba(255,200,60,.7)) drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
+                 to{ filter:drop-shadow(0 0 28px rgba(255,160,30,.95)) drop-shadow(0 8px 14px rgba(0,0,0,.6)); } }
+.logoBox::after{ content:""; position:absolute; left:50%; bottom:2%; width:70%; height:14px; transform:translateX(-50%);
+  background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%); animation:shadow 4s ease-in-out infinite; z-index:1; }
+@keyframes shadow{ 0%,100%{ transform:translateX(-50%) scale(1);} 50%{ transform:translateX(-50%) scale(.8); opacity:.6;} }
 
-.mainBtn:hover::before{
-  left:100%;
+/* ===== الأزرار ===== */
+.menu{ width:100%; display:flex; flex-direction:column; gap:clamp(8px,1.5vh,14px); margin-top:auto; }
+.btn{
+  position:relative; overflow:hidden; border:none; cursor:pointer; color:#fff; width:100%;
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  font-size:20px; border-radius:20px; padding:14px 16px; line-height:1.1;
+  box-shadow:0 6px 0 rgba(0,0,0,.35), 0 12px 26px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.35);
+  transition:transform .15s ease, box-shadow .15s ease;
+  text-shadow:0 2px 3px rgba(0,0,0,.45);
 }
+.btn:active{ transform:translateY(5px); box-shadow:0 1px 0 rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3); }
+.btn .ic{ font-size:1.25em; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+/* لمعة تمرّ كل بضع ثوانٍ */
+.btn::before{ content:""; position:absolute; top:0; bottom:0; width:45%; left:-70%; transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); animation:shine 3.6s ease-in-out infinite; animation-delay:var(--sd,0s); }
+@keyframes shine{ 0%,50%{ left:-70%; } 100%{ left:140%; } }
 
-.popup{
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.75);
-    backdrop-filter:blur(8px);
-    display:none;
-    justify-content:center;
-    align-items:center;
-    z-index:1000;
-}
+.play{ font-size:30px; padding:20px 16px; background:linear-gradient(180deg,#ff6a4d,#e8173f); animation:pulse 1.8s ease-in-out infinite; }
+@keyframes pulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.035); } }
+.play:active{ animation:none; }
+.cup{ background:linear-gradient(180deg,#ffe066,#ff9f1c); color:#4a2300; text-shadow:0 1px 0 rgba(255,255,255,.5); --sd:1.2s; font-size:23px; }
+.cup .ic{ animation:wobble 2.6s ease-in-out infinite; display:inline-block; transform-origin:50% 90%; }
+@keyframes wobble{ 0%,100%{ transform:rotate(0);} 20%{ transform:rotate(-14deg);} 40%{ transform:rotate(12deg);} 60%{ transform:rotate(0);} }
 
-.popup-box{
-    width:90%;
-    max-width:400px;
-    background:#161616;
-    color:white;
-    padding:30px;
-    border-radius:22px;
-    text-align:center;
-    box-shadow:0 0 40px rgba(255,81,47,.4);
-    animation:show .35s ease;
-}
+/* ثلاث بلاطات: أونلاين / فيديوهات / تفاصيل */
+.tiles{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.tile{ flex-direction:column; gap:6px; font-size:16px; padding:14px 6px 12px; background:linear-gradient(180deg,#5b6bff,#2f35c9); }
+.tile.t2{ background:linear-gradient(180deg,#b05bff,#6a2bd0); --sd:.8s; }
+.tile.t3{ background:linear-gradient(180deg,#27c7a0,#0d8a77); --sd:1.6s; }
+.tile .ic{ font-size:32px; }
 
-.icon{
-    font-size:55px;
-    margin-bottom:10px;
-}
+/* شريط سفلي زجاجي: الأصدقاء / الإشعارات / حسابي */
+.dock{ width:100%; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:8px;
+  background:rgba(14,10,40,.62); border:1.5px solid rgba(255,214,90,.45); border-radius:24px;
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 10px 30px rgba(0,0,0,.5), 0 0 20px rgba(255,190,60,.18); }
+.dbtn{ position:relative; border:none; background:transparent; color:#fff; cursor:pointer; padding:8px 4px 6px; border-radius:16px;
+  display:flex; flex-direction:column; align-items:center; gap:3px; font-size:15px; text-shadow:0 2px 3px rgba(0,0,0,.5); transition:background .2s, transform .15s; }
+.dbtn .ic{ font-size:26px; display:inline-block; }
+.dbtn:active{ background:rgba(255,255,255,.15); transform:scale(.94); }
+#bellBtn .ic{ animation:ring 3.4s ease-in-out infinite; transform-origin:50% 10%; }
+@keyframes ring{ 0%,70%,100%{ transform:rotate(0);} 74%{ transform:rotate(18deg);} 80%{ transform:rotate(-16deg);} 86%{ transform:rotate(10deg);} 92%{ transform:rotate(-6deg);} }
+.badge{ position:absolute; top:2px; left:calc(50% + 6px); z-index:2; min-width:22px; height:22px; border-radius:11px; padding:0 6px;
+  background:#ff2d55; color:#fff; font-size:14px; line-height:22px; text-align:center; display:none; box-shadow:0 0 0 2px #fff, 0 0 12px rgba(255,45,85,.9); animation:pulse 1.4s infinite; }
 
-.popup-box h2{
-    margin:10px 0;
-    font-size:28px;
+@media (max-height:640px){
+  .wrap{ padding-top:calc(58px + env(safe-area-inset-top)); gap:6px; }
+  .play{ font-size:24px; padding:13px; } .cup{ font-size:19px; } .btn{ padding:10px; } .tile{ padding:9px 4px; } .tile .ic{ font-size:26px; } .dbtn .ic{ font-size:22px; }
 }
+@media (hover:hover){ .btn:hover{ transform:translateY(-3px) scale(1.02); } }
+@media (prefers-reduced-motion:reduce){ *{ animation-duration:0.001s !important; animation-iteration-count:1 !important; } }
 
-.popup-box p{
-    color:#cfcfcf;
-    line-height:1.8;
-    margin-bottom:25px;
-}
-.buttons{
-    display:flex;
-    gap:10px;
-}
-
-.buttons button{
-    flex:1;
-    border:none;
-    padding:12px;
-    border-radius:10px;
-    cursor:pointer;
-    font-size:16px;
-}
-
-
-.enter-btn{
-    background:linear-gradient(135deg,#00c853,#00e676);
-    color:white;
-}
-
-.cancel-btn{
-    background:#333;
-    color:white;
-}
-
-@keyframes show{
-    from{
-        opacity:0;
-        transform:scale(.8);
-    }
-    to{
-        opacity:1;
-        transform:scale(1);
-    }
-}
+/* ===== نافذة التنبيه ===== */
+.popup{ position:fixed; inset:0; background:rgba(0,0,0,.75); backdrop-filter:blur(8px); display:none; justify-content:center; align-items:center; z-index:1000; }
+.popup-box{ width:90%; max-width:400px; background:#161616; color:white; padding:30px; border-radius:22px; text-align:center;
+  box-shadow:0 0 40px rgba(255,81,47,.4); animation:show .35s ease; }
+.popup-box .icon{ font-size:55px; margin-bottom:10px; }
+.popup-box h2{ margin:10px 0; font-size:28px; }
+.popup-box p{ color:#cfcfcf; line-height:1.8; margin-bottom:25px; }
+.buttons{ display:flex; gap:10px; }
+.buttons button{ flex:1; border:none; padding:12px; border-radius:10px; cursor:pointer; font-size:16px; }
+.enter-btn{ background:linear-gradient(135deg,#00c853,#00e676); color:white; }
+.cancel-btn{ background:#333; color:white; }
+@keyframes show{ from{ opacity:0; transform:scale(.8);} to{ opacity:1; transform:scale(1);} }
 </style>
 <script src="js/native.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/identity.js"></script>
+<script src="js/coinbar.js"></script>
 <script src="js/push.js"></script>
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
 
-<div class="menuButtons">
+<div class="rays"></div>
+<div class="beam b1"></div><div class="beam b2"></div>
+<div id="fx"></div>
 
-<button onclick="opengame()" class="mainBtn">
-🎮 اللعبة
-</button>
+<div class="wrap">
 
-<button onclick="opendata()" class="mainBtn">
-📜 تفاصيل
-</button>
+  <div class="logoBox"><img class="logo" src="image/logo.png" alt="من سيربح الفروجة"></div>
 
-<button onclick="showPopup()" class="mainBtn">
-  🎥 فيديوهات
-</button>
+  <div class="menu">
+    <button onclick="opengame()" class="btn play"><span class="ic">🎮</span>اللعبة</button>
 
-<button onclick="openlobby()" class="mainBtn">
-  🌐 لعب أونلاين
-</button>
+    <button onclick="go('tournament.html')" class="btn cup"><span class="ic">🏆</span>دوري الفروجة</button>
 
-<div class="rowBtns">
-  <button onclick="go('friends.html')" class="mainBtn">
-    👥 الأصدقاء<span class="badge" id="bdFriends"></span>
-  </button>
-  <button onclick="go('notifications.html')" class="mainBtn">
-    🔔 الإشعارات<span class="badge" id="bdNotif"></span>
-  </button>
-</div>
+    <div class="tiles">
+      <button onclick="openlobby()" class="btn tile"><span class="ic">🌐</span>لعب أونلاين</button>
+      <button onclick="showPopup()" class="btn tile t2"><span class="ic">🎥</span>فيديوهات</button>
+      <button onclick="opendata()" class="btn tile t3"><span class="ic">📜</span>تفاصيل</button>
+    </div>
 
-<button onclick="openaccount()" class="mainBtn">
-  👤 حسابي
-</button>
+    <div class="dock">
+      <button onclick="go('friends.html')" class="dbtn"><span class="ic">👥</span>الأصدقاء<span class="badge" id="bdFriends"></span></button>
+      <button onclick="go('notifications.html')" class="dbtn" id="bellBtn"><span class="ic">🔔</span>الإشعارات<span class="badge" id="bdNotif"></span></button>
+      <button onclick="openaccount()" class="dbtn"><span class="ic">👤</span>حسابي</button>
+    </div>
+  </div>
 
 <div id="popup" class="popup">
     <div class="popup-box">
@@ -224,15 +193,31 @@ body{
     </div>
 </div>
 
-
-
-
-</div>
+</div><!-- /wrap -->
 
 <audio id="sound4" src="audio/click.mp3" style="display: none;"></audio>
 <audio id="sound8" src="audio/Nono.mp3" style="display: none;"></audio>
 
 <script>
+  // ===== شريط الرصيد في الأعلى =====
+  try{ CoinBar.mount(); }catch(e){}
+
+  // ===== مؤثرات: نجوم تلمع + عملات وبيض تتساقط =====
+  (function(){
+    var fx = document.getElementById("fx"); if(!fx) return;
+    var R = Math.random, i, el;
+    for(i=0;i<26;i++){
+      el = document.createElement("i"); el.className = "sp"; var z = 4 + R()*9;
+      el.style.cssText = "left:"+(R()*100)+"%;top:"+(R()*100)+"%;width:"+z+"px;height:"+z+"px;--d:"+(1.6+R()*2.6)+"s;--l:"+(-R()*4)+"s";
+      fx.appendChild(el);
+    }
+    var imgs = ["image/coin-s.png","image/coin-s.png","image/coin-s.png","image/egg.png"];
+    for(i=0;i<11;i++){
+      el = document.createElement("i"); el.className = "fall"; var s = 22 + R()*22;
+      el.style.cssText = "left:"+(R()*96)+"%;--s:"+s+"px;--img:url('"+imgs[i%imgs.length]+"');--d:"+(8+R()*8)+"s;--l:"+(-R()*14)+"s;--x:"+((R()-.5)*90)+"px;--r:"+((R()<.5?-1:1)*(180+R()*360))+"deg";
+      fx.appendChild(el);
+    }
+  })();
   const audio = document.getElementById("sound8");
   audio.loop = true;
   (function(){

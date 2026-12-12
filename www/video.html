@@ -1,116 +1,60 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>فيديوهات الفروجة</title>
 
 <script src="js/vendor/supabase.js"></script>
 
 <style>
- @font-face{
-    font-family: 'MyFont';
-    src: url('line-cartoon.ttf') format('truetype');
-}
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'MyFont',sans-serif;
-}
-body{
-    font-family: Arial;
-    background:#111;
-    color:white;
-    text-align:center;
-}
-
-.card{
-    background:#222;
-    margin:20px auto;
-    padding:15px;
-    width:90%;
-    max-width:500px;
-    border-radius:15px;
-}
-
-img{
-    width:100%;
-    border-radius:10px;
-}
-
-iframe{
-    width:100%;
-    height:250px;
-    margin-top:10px;
-    border-radius:10px;
-}
-.video-box{
-position:relative;
-width:100%;
-height:250px;
-overflow:hidden;
-border-radius:10px;
-}
-
-.video-box img,
-.video-box iframe{
-position:absolute;
-width:100%;
-height:100%;
-top:0;
-left:0;
-object-fit:cover;
-}
-
-.video-box iframe{
-display:none;
-}
-video{
-width:100%;
-height:250px;
-border-radius:15px;
-object-fit:cover;
-}
-.back-btn{
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    background: linear-gradient(135deg,#4f46e5,#7c3aed);
-    color: white;
-    border: none;
-    padding: 12px 22px;
-    border-radius: 50px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-    transition: all 0.3s ease;
-    z-index: 9999;
-}
-
-.back-btn:hover{
-    transform: translateY(-3px) scale(1.05);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-}
-
-.back-btn:active{
-    transform: scale(0.95);
-}
+ @font-face{ font-family:'MyFont'; src:url('line-cartoon.ttf') format('truetype'); }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'MyFont',sans-serif; }
+.page{ position:relative; z-index:2; max-width:520px; margin:0 auto; padding:calc(66px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); }
+.head{ text-align:center; margin-bottom:16px; }
+.head img{ height:clamp(90px,16vh,150px); width:auto; object-fit:contain; animation:glow 2.2s ease-in-out infinite alternate; }
+@keyframes glow{ from{ filter:drop-shadow(0 0 8px rgba(255,200,60,.7)); } to{ filter:drop-shadow(0 0 22px rgba(255,160,30,.95)); } }
+h1{ font-size:28px; color:#ffd54a; text-shadow:0 3px 0 #8a4b00,0 0 22px rgba(255,180,0,.6); margin-top:4px; }
+.sub{ color:#ffe9b0; font-size:16px; margin-top:4px; text-shadow:0 2px 6px #000; }
+#videos{ display:flex; flex-direction:column; gap:16px; }
+.card{ position:relative; overflow:hidden; border-radius:22px; padding:12px 12px 14px; text-align:center;
+  background:linear-gradient(180deg,rgba(60,34,8,.92),rgba(22,11,3,.94)); border:2px solid rgba(255,200,61,.75);
+  box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 18px rgba(255,190,40,.22); opacity:0; transform:translateY(22px); animation:rise .55s ease forwards; }
+@keyframes rise{ to{ opacity:1; transform:translateY(0);} }
+.card h3{ font-size:20px; color:#ffe27a; text-shadow:0 2px 4px rgba(0,0,0,.7); margin:2px 0 10px; display:flex; align-items:center; justify-content:center; gap:8px; }
+.card h3 .pl{ width:28px; height:28px; border-radius:50%; flex:0 0 28px; position:relative; background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 55%,#e08a00); box-shadow:0 2px 5px rgba(0,0,0,.5); }
+.card h3 .pl::before{ content:""; position:absolute; top:50%; left:50%; transform:translate(-35%,-50%); border-left:10px solid #5a2d00; border-top:6px solid transparent; border-bottom:6px solid transparent; }
+.card video{ width:100%; height:230px; border-radius:16px; object-fit:cover; background:#000; border:2px solid rgba(255,255,255,.12); display:block; }
+.card::after{ content:""; position:absolute; top:0; bottom:0; width:30%; left:-60%; transform:skewX(-20deg); pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent); animation:shine 6s ease-in-out infinite; }
+@keyframes shine{ 0%,60%{ left:-60%; } 100%{ left:140%; } }
+/* حالة التحميل */
+.skel{ height:292px; border-radius:22px; border:2px solid rgba(255,200,61,.35);
+  background:linear-gradient(110deg,rgba(60,34,8,.8) 30%,rgba(120,80,20,.6) 50%,rgba(60,34,8,.8) 70%); background-size:200% 100%; animation:sk 1.4s linear infinite; }
+@keyframes sk{ to{ background-position:-200% 0; } }
+.note{ margin:20px 0; padding:22px 18px; text-align:center; font-size:19px; line-height:1.8; color:#ffe9b0; border-radius:20px;
+  background:rgba(14,10,40,.7); border:2px dashed rgba(255,200,61,.6); }
+@media (prefers-reduced-motion:reduce){ *{ animation-duration:.001s !important; animation-iteration-count:1 !important; } .card{ opacity:1; transform:none; } }
 </style>
 
+<link rel="stylesheet" href="css/theme.css">
 <script src="js/native.js"></script>
 </head>
-<body>
+<body class="themed">
+<div class="bgfx" id="bgfx"></div>
+<button class="backBtn fixedTop" onclick="goBack()"><span class="bk"></span>رجوع</button>
 
-<h1>مسابقة من سيربح الفروجة</h1>
-
-<div id="videos">
+<div class="page">
+  <div class="head">
+    <img src="image/logo.png" alt="">
+    <h1>🎥 فيديوهات الفروجة</h1>
+    <p class="sub">مسابقات ولحظات من اللعبة</p>
+  </div>
+  <div id="videos"><div class="skel"></div><div class="skel"></div></div>
 </div>
-    <button class="back-btn" onclick="goBack()">
-    ← رجوع
-</button>
 
-
+<script src="js/menufx.js"></script>
+<script>try{ MenuFX.mount(document.getElementById("bgfx")); }catch(e){}</script>
 
 <script>
 // 🔥 حط بياناتك هنا
@@ -127,7 +71,7 @@ function showNote(text){
     const container = document.getElementById("videos");
     container.innerHTML = "";
     const p = document.createElement("p");
-    p.style.margin = "30px";
+    p.className = "note";
     p.textContent = text;
     container.appendChild(p);
 }
@@ -154,14 +98,14 @@ async function loadVideos(){
     const container = document.getElementById("videos");
     container.innerHTML = "";
 
-    data.forEach(video => {
+    data.forEach((video, idx) => {
         const card = document.createElement("div");
         card.className = "card";
 
         const h3 = document.createElement("h3");
-        h3.textContent = video.title || "";
+        const pl = document.createElement("span"); pl.className = "pl"; h3.appendChild(pl);
+        const tt = document.createElement("span"); tt.textContent = video.title || ""; h3.appendChild(tt);
         card.appendChild(h3);
-        card.appendChild(document.createElement("br"));
 
         const v = document.createElement("video");
         v.controls = true;
@@ -173,8 +117,10 @@ async function loadVideos(){
         v.appendChild(src);
         card.appendChild(v);
 
+        card.style.animationDelay = (Math.min(idx, 8) * 0.12) + "s";
         container.appendChild(card);
     });
+    if(!data.length){ showNote("لا توجد فيديوهات حتى الآن 🎬 تابعنا قريبًا"); }
 }
     function goBack() {
     window.location.href = "index.html";

@@ -238,24 +238,171 @@ filter: drop-shadow(0 0 25px orange);
 .back-btn:active{
     transform: scale(0.95);
 }
+
+/* ===== تحسين شكل القائمة ===== */
+.ci{ height:1.15em; width:1.15em; object-fit:contain; vertical-align:-.22em; display:inline-block; }
+#menu{ overflow:hidden; gap:clamp(6px,1.4vh,14px); }
+#menu::before{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 30%, rgba(255,190,60,.25), transparent 60%), linear-gradient(180deg,rgba(5,4,24,.35),rgba(5,4,24,.55)); }
+#menu > *{ position:relative; z-index:1; }
+#menu > .mfx{ position:absolute; z-index:0; }
+.coinTop{ position:absolute !important; top:calc(10px + env(safe-area-inset-top)); left:12px; z-index:5 !important; }
+#menu .logo{ height:clamp(160px,40vh,380px); width:auto; max-width:86vw; object-fit:contain; border-radius:0;
+  animation:float 4s ease-in-out infinite, glow 2s infinite alternate; }
+@keyframes float{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(-10px) rotate(1deg);} }
+#menu .menuButtons{ width:min(92vw,420px); display:flex; flex-direction:column; gap:12px; margin-top:6px; }
+#menu .mainBtn{ position:relative; overflow:hidden; width:100%; border:none; color:#fff; text-shadow:0 2px 3px rgba(0,0,0,.45);
+  display:flex; align-items:center; justify-content:center; gap:10px; padding:16px; font-size:22px; border-radius:20px;
+  box-shadow:0 6px 0 rgba(0,0,0,.35),0 12px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35);
+  transition:transform .15s, box-shadow .15s; }
+#menu .mainBtn:active{ transform:translateY(5px); box-shadow:0 1px 0 rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.4); }
+#menu .mainBtn::before{ content:""; position:absolute; top:0; bottom:0; width:45%; left:-70%; transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); animation:shine 3.6s ease-in-out infinite; }
+#menu .mainBtn:nth-of-type(2)::before{ animation-delay:1.2s; }
+@keyframes shine{ 0%,50%{ left:-70%; } 100%{ left:140%; } }
+#menu .mainBtn:nth-of-type(1){ font-size:30px; padding:20px; background:linear-gradient(180deg,#ff6a4d,#e8173f); animation:pulse 1.8s ease-in-out infinite; }
+#menu .mainBtn:nth-of-type(2){ background:linear-gradient(180deg,#ffe066,#ff9f1c); color:#4a2300; text-shadow:0 1px 0 rgba(255,255,255,.5); }
+@keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.035);} }
+#menu h1{ display:none; }
+#shop .ci{ height:1.1em; width:1.1em; }
+@media (prefers-reduced-motion:reduce){ #menu *{ animation-duration:.001s !important; animation-iteration-count:1 !important; } }
+
+/* ===== شكل المباراة ===== */
+#game{ background-color:#6b4a14; }
+#game::before{ content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255,240,180,.42) 0 14px, transparent 14px 30px) 50% 72px / 4px calc(100% - 210px) no-repeat,
+    radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(70,28,0,.5) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.28), transparent 18%); }
+#hud{ top:calc(8px + env(safe-area-inset-top)); left:8px; right:8px; align-items:center; gap:6px; z-index:20; font-size:16px; }
+#hud .chip{ flex:1; min-width:0; display:flex; align-items:center; gap:7px; padding:4px 10px 4px 5px; border-radius:999px; color:#ffe9b0; direction:rtl;
+  background:linear-gradient(180deg,rgba(60,34,8,.9),rgba(22,11,3,.92)); border:2px solid #ffc83d; height:46px;
+  box-shadow:0 4px 12px rgba(0,0,0,.45), 0 0 12px rgba(255,190,40,.3); }
+#hud .chip.ai{ border-color:#ff6a4d; box-shadow:0 4px 12px rgba(0,0,0,.45), 0 0 12px rgba(255,90,60,.35); }
+#hud .av{ flex:0 0 34px; width:34px; height:34px; border-radius:50%; background:#fff3cf center/cover no-repeat; border:2px solid #fff; box-shadow:0 2px 4px rgba(0,0,0,.5); }
+#hud .mid{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+#hud .nm{ font-size:14px; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px rgba(0,0,0,.7); }
+#hud .bar{ display:block; height:7px; border-radius:6px; background:rgba(0,0,0,.55); overflow:hidden; border:1px solid rgba(255,255,255,.15); }
+#hud .bar i{ display:block; height:100%; width:0; border-radius:6px; transition:width .35s ease; background:linear-gradient(90deg,#ffd54a,#ff9f1c); }
+#hud .chip.ai .bar i{ background:linear-gradient(90deg,#ff8a6b,#e8173f); }
+#hud .sc{ font-size:15px; color:#ffe27a; white-space:nowrap; direction:ltr; text-shadow:0 1px 2px rgba(0,0,0,.7); }
+#hud .sc b{ font-size:24px; color:#fff; text-shadow:0 2px 0 #7a3d00; }
+#hud .vs{ flex:0 0 auto; font-size:13px; color:#4a2300; background:linear-gradient(180deg,#ffe066,#ff9f1c); border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.5); }
+
+.basket{ border:4px solid #7a4a17; border-radius:16px; z-index:2;
+  background:repeating-linear-gradient(45deg,#d2a062 0 7px,#b98a4a 7px 14px), #c19a6b;
+  box-shadow:inset 0 6px 10px rgba(0,0,0,.35), inset 0 -4px 6px rgba(255,255,255,.15), 0 6px 0 rgba(60,30,5,.55), 0 0 18px var(--glow,rgba(255,214,90,.8));
+  animation:basketGlow 2.2s ease-in-out infinite; }
+.basket.mine{ --glow:rgba(255,214,90,.85); border-color:#c8921f; }
+.basket.theirs{ --glow:rgba(255,90,60,.7); border-color:#9a3b22; animation-delay:-1.1s; }
+.basket .tag{ position:absolute; top:-30px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:14px; padding:3px 12px; border-radius:999px; color:#4a2300;
+  background:linear-gradient(180deg,#ffe066,#ff9f1c); box-shadow:0 2px 5px rgba(0,0,0,.45); }
+.basket.theirs .tag{ color:#fff; background:linear-gradient(180deg,#ff6a4d,#e8173f); }
+@keyframes basketGlow{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.12);} }
+
+.egg{ z-index:3; filter:drop-shadow(0 4px 3px rgba(0,0,0,.4)); animation:eggBob 2s ease-in-out infinite; }
+@keyframes eggBob{ 0%,100%{ transform:translateY(0) rotate(-3deg);} 50%{ transform:translateY(-5px) rotate(3deg);} }
+.player{ filter:drop-shadow(0 6px 4px rgba(0,0,0,.5)); }
+#ai{ overflow:visible; }
+#human::after,#ai::after{ content:""; position:absolute; left:50%; bottom:-7px; width:58px; height:15px; transform:translateX(-50%); border-radius:50%; z-index:-1;
+  background:radial-gradient(ellipse,rgba(255,214,90,.95),rgba(255,214,90,0) 70%); }
+#ai::after{ background:radial-gradient(ellipse,rgba(255,90,60,.95),rgba(255,90,60,0) 70%); }
+.depositEffect{ text-shadow:0 0 14px #ffd54a; }
+
+#messageBox{ background:linear-gradient(180deg,rgba(60,34,8,.95),rgba(22,11,3,.95)); color:#ffe9b0; border:2px solid #ffc83d; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 16px rgba(255,190,40,.35); }
+
+/* شاشة النتيجة */
+#overlay{ background:radial-gradient(circle at 50% 40%, rgba(60,34,8,.78), rgba(5,3,1,.94)); }
+#overlay.lose .mfx{ display:none; }
+.panel{ position:relative; z-index:1; overflow:hidden; width:min(88vw,340px); padding:26px 20px 22px; border-radius:28px; color:#ffe9b0;
+  background:linear-gradient(180deg,#4a2c0a,#1d1106); border:3px solid #ffc83d;
+  box-shadow:0 18px 44px rgba(0,0,0,.65), 0 0 34px rgba(255,190,40,.4), inset 0 2px 0 rgba(255,255,255,.2); animation:panelIn .5s cubic-bezier(.2,1.4,.4,1); }
+@keyframes panelIn{ from{ opacity:0; transform:scale(.7) translateY(30px);} to{ opacity:1; transform:none;} }
+.panel.win::before{ content:""; position:absolute; left:50%; top:30%; width:420px; height:420px; margin:-210px 0 0 -210px; z-index:-1; pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,214,90,.22) 0 8deg, transparent 8deg 24deg); animation:raySpin 14s linear infinite;
+  -webkit-mask-image:radial-gradient(circle,#000,transparent 68%); mask-image:radial-gradient(circle,#000,transparent 68%); }
+@keyframes raySpin{ to{ transform:rotate(360deg);} }
+.panel.lose{ border-color:#c0583f; box-shadow:0 18px 44px rgba(0,0,0,.65), 0 0 26px rgba(255,90,60,.3), inset 0 2px 0 rgba(255,255,255,.15); }
+.ricon{ font-size:76px; line-height:1; filter:drop-shadow(0 6px 8px rgba(0,0,0,.6)); animation:iconBounce 1.6s ease-in-out infinite; }
+.panel.lose .ricon{ animation:none; }
+@keyframes iconBounce{ 0%,100%{ transform:translateY(0) scale(1);} 50%{ transform:translateY(-8px) scale(1.08);} }
+.panel h1{ font-size:34px; margin:6px 0 2px; color:#ffd54a; text-shadow:0 3px 0 #8a4b00,0 0 20px rgba(255,180,0,.55); }
+.panel.lose h1{ color:#ffb199; text-shadow:0 3px 0 #6a2412; }
+.rsub{ font-size:17px; color:#ffe9b0; margin-bottom:12px; text-shadow:0 2px 4px rgba(0,0,0,.6); min-height:20px; }
+.rrow{ display:none; align-items:center; justify-content:center; gap:10px; margin:2px auto 16px; padding:6px 22px 6px 12px; width:max-content; direction:ltr; border-radius:999px;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35)); border:2px solid #ffc83d; box-shadow:0 0 18px rgba(255,190,40,.45); }
+.rrow img{ width:44px; height:44px; object-fit:contain; animation:coinPop 1.4s ease-in-out infinite; }
+.rrow b{ font-size:34px; color:#ffe27a; text-shadow:0 3px 0 #7a3d00,0 0 14px rgba(255,200,60,.6); }
+@keyframes coinPop{ 0%,100%{ transform:scale(1) rotate(0);} 50%{ transform:scale(1.18) rotate(-10deg);} }
+.panel button{ position:relative; overflow:hidden; width:100%; border:none; cursor:pointer; color:#fff; font-size:20px; padding:15px; border-radius:18px;
+  background:linear-gradient(180deg,#ff6a4d,#e8173f); text-shadow:0 2px 3px rgba(0,0,0,.45);
+  box-shadow:0 5px 0 rgba(0,0,0,.4),0 10px 20px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35); transition:transform .15s, box-shadow .15s; }
+.panel button:active{ transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,.4),0 4px 8px rgba(0,0,0,.4); }
+.panel button::before{ content:""; position:absolute; top:0; bottom:0; width:40%; left:-70%; transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent); animation:shine 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce){ .egg,.basket,.ricon,.rrow img,.panel::before{ animation:none !important; } }
+
+/* ===== المتجر ===== */
+#shop{ background:radial-gradient(circle at 50% 30%, rgba(60,34,8,.9), rgba(5,3,1,.96)) !important; backdrop-filter:blur(6px); padding:12px !important; overflow:hidden !important; }
+#shop .shopBox{ position:relative; display:flex; flex-direction:column; width:min(100%,440px) !important; max-height:94vh; max-height:94dvh; padding:0 !important; overflow:hidden !important;
+  border-radius:26px !important; background:linear-gradient(180deg,#4a2c0a,#1d1106) !important; border:3px solid #ffc83d; color:#ffe9b0; text-align:center;
+  box-shadow:0 18px 44px rgba(0,0,0,.65), 0 0 34px rgba(255,190,40,.4), inset 0 2px 0 rgba(255,255,255,.2); animation:panelIn .45s cubic-bezier(.2,1.4,.4,1); }
+.shHead{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; direction:ltr; gap:8px; padding:12px; border-bottom:2px solid rgba(255,200,61,.35);
+  background:linear-gradient(180deg,rgba(255,200,61,.2),transparent); }
+.shHead h1{ flex:1; font-size:28px; color:#ffd54a; text-shadow:0 3px 0 #8a4b00,0 0 18px rgba(255,180,0,.55); }
+#shopCoins{ min-width:112px; display:flex; justify-content:flex-end; }
+#shopCoins .cbar{ font-size:18px; min-width:96px; padding:3px 12px 3px 4px; } #shopCoins .cbar img{ width:30px; height:30px; }
+.shClose{ position:relative; flex:0 0 44px; width:44px; height:44px; padding:0 !important; border-radius:50% !important; border:3px solid #fff; cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#ff8a6b,#e8173f); box-shadow:0 4px 0 rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.5); transition:transform .15s; }
+.shClose::before,.shClose::after{ content:""; position:absolute; top:50%; left:50%; width:20px; height:4px; margin:-2px 0 0 -10px; border-radius:2px; background:#fff; transform:rotate(45deg); }
+.shClose::after{ transform:rotate(-45deg); }
+.shClose:active{ transform:scale(.9); }
+.shBody{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 12px 20px; }
+.shSec{ display:inline-block; margin:16px 0 10px; padding:6px 24px; border-radius:999px; font-size:20px; color:#4a2300; background:linear-gradient(180deg,#ffe066,#ff9f1c); box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 14px rgba(255,190,40,.4); }
+.skins{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+#shop .skin{ position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 4px 8px !important; font-size:16px !important; border-radius:18px !important; cursor:pointer;
+  color:#ffe9b0 !important; background:linear-gradient(180deg,#5a3a14,#2a1707) !important; border:2px solid #7a5420 !important; box-shadow:0 4px 0 rgba(0,0,0,.45); transition:transform .15s; }
+#shop .skin:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.45); }
+#shop .skin .pic{ width:62px; height:62px; border-radius:50%; background:#fff3cf center/cover no-repeat; border:3px solid #fff; box-shadow:0 3px 6px rgba(0,0,0,.5); }
+#shop .skin:not(.owned):not(.selected) .pic{ filter:grayscale(.55) brightness(.8); }
+#shop .skin .nm{ font-size:17px; line-height:1; text-shadow:0 2px 3px rgba(0,0,0,.6); }
+#shop .skin .pr{ display:inline-flex; align-items:center; gap:4px; direction:ltr; padding:2px 10px; border-radius:999px; font-size:16px; color:#ffe27a; background:rgba(0,0,0,.5); }
+#shop .skin .pr.free{ color:#9dffb0; }
+#shop .skin .tg{ display:none; position:absolute; top:-9px; left:50%; transform:translateX(-50%); white-space:nowrap; padding:2px 10px; border-radius:999px; font-size:13px; color:#fff; z-index:2; }
+#shop .skin.owned{ background:linear-gradient(180deg,#2f6b3a,#143a1e) !important; border:2px solid #5be07d !important; color:#fff !important; }
+#shop .skin.owned .pr{ display:none; }
+#shop .skin.owned .tg{ display:block; background:#2e9e4f; box-shadow:0 2px 5px rgba(0,0,0,.45); } #shop .skin.owned .tg::after{ content:"مملوكة"; }
+#shop .skin.selected{ background:linear-gradient(180deg,#7a5200,#3a2600) !important; border:3px solid #ffd54a !important; color:#fff !important; box-shadow:0 0 18px rgba(255,200,60,.85),0 4px 0 rgba(0,0,0,.45); }
+#shop .skin.selected .pr{ display:none; }
+#shop .skin.selected .tg{ display:block; color:#4a2300; background:linear-gradient(180deg,#ffe066,#ff9f1c); box-shadow:0 2px 5px rgba(0,0,0,.45); } #shop .skin.selected .tg::after{ content:"✔ مختارة"; }
+.rw,.upCard{ display:flex; align-items:center; gap:10px; padding:10px; margin:0 0 10px; border-radius:18px; text-align:right;
+  background:linear-gradient(180deg,rgba(90,58,20,.85),rgba(30,17,6,.9)); border:2px solid rgba(255,200,61,.55); box-shadow:0 4px 12px rgba(0,0,0,.4); }
+.rpic{ width:58px; height:58px; object-fit:contain; flex:0 0 58px; filter:drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
+.rin{ flex:1; display:flex; flex-direction:column; gap:5px; font-size:18px; color:#fff6dc; min-width:0; }
+.rin .pr{ display:inline-flex; align-items:center; gap:4px; direction:ltr; align-self:flex-start; padding:2px 10px; border-radius:999px; font-size:16px; color:#ffe27a; background:rgba(0,0,0,.5); }
+.gbtn{ position:relative; overflow:hidden; flex:0 0 auto; border:none; cursor:pointer; color:#fff; font-size:17px; padding:11px 16px !important; border-radius:14px !important; text-shadow:0 2px 3px rgba(0,0,0,.45);
+  box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35); transition:transform .15s, box-shadow .15s; }
+.gbtn.buy{ background:linear-gradient(180deg,#ffe066,#ff9f1c); color:#4a2300; text-shadow:0 1px 0 rgba(255,255,255,.5); }
+.gbtn.dl{ background:linear-gradient(180deg,#4cd37a,#1f9a4d); }
+.gbtn:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.4); }
+.gbtn::before{ content:""; position:absolute; top:0; bottom:0; width:40%; left:-70%; transform:skewX(-20deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent); animation:shine 3.4s ease-in-out infinite; }
+#myItems{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.own{ display:flex; align-items:center; gap:8px; padding:6px 12px 6px 8px; border-radius:999px; background:linear-gradient(180deg,#2f6b3a,#143a1e); border:2px solid #5be07d; color:#fff; font-size:16px; }
+.own img{ width:30px; height:30px; object-fit:contain; }
+.empty{ width:100%; padding:12px; font-size:16px; color:#c9b27a; border:2px dashed rgba(255,200,61,.35); border-radius:14px; }
+.upCard .ico{ font-size:38px; flex:0 0 auto; filter:drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+#speedInfo{ flex:1; font-size:16px; line-height:1.9; color:#fff6dc; }
+@media (prefers-reduced-motion:reduce){ .gbtn::before,.shopBox{ animation:none !important; } }
 </style>
 <script src="js/native.js"></script>
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
 
 <div id="menu" class="screen">
  <br>
- <img class="logo"src="image/logo.png" style="width: 280px; height: 540px;border-radius: 20px;">
- <div id="menuCoins" style="
-font-size:28px;
-font-weight:bold;
-margin:20px;
-background:white;
-padding:12px 25px;
-border-radius:15px;
-">
-    <span id="menuCoinsValue">0</span> 🐔
-</div>
+ <img class="logo" src="image/logo.png" alt="من سيربح الفروجة">
+ <div id="menuCoinsHost" class="coinTop"></div>
 <div class="menuButtons">
 
 <button onclick="startGame()" class="mainBtn">
@@ -265,79 +412,50 @@ border-radius:15px;
 <button onclick="openShop()" class="mainBtn">
 🛒 المتجر
 </button>
-    <button class="back-btn" onclick="goBack()">
-        ⬅️
-</button>
+    <button class="backBtn fixedTop" onclick="goBack()"><span class="bk"></span>رجوع</button>
 
    
 
 </div>
      <h1 style="height: 90px;"></h1>
- <div id="shop" style="
-display:none;
-position:fixed;
-inset:0;
-background:rgba(0,0,0,.8);
-justify-content:center;
-align-items:center;
-">
+ <div id="shop" style="display:none;position:fixed;inset:0;z-index:20000;justify-content:center;align-items:center" onclick="if(event.target===this)closeShop()">
+  <div class="shopBox">
+    <div class="shHead">
+      <button class="shClose" onclick="closeShop()" aria-label="إغلاق"></button>
+      <h1>🛒 المتجر</h1>
+      <div id="shopCoins"></div>
+    </div>
+    <div class="shBody">
+      <div class="shSec">🎭 الشخصيات</div>
+      <div class="skins">
+      <button id="skin-red" class="skin" onclick="buySkin('red',0)"><span class="tg"></span><span class="pic" style="background-image:url('image/lion.png')"></span><span class="nm">الأسد</span><span class="pr free">مجاني</span></button>
+      <button id="skin-green" class="skin" onclick="buySkin('green',100)"><span class="tg"></span><span class="pic" style="background-image:url('image/tiger.png')"></span><span class="nm">النمر</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">100</span></button>
+      <button id="skin-gold" class="skin" onclick="buySkin('gold',200)"><span class="tg"></span><span class="pic" style="background-image:url('image/cock.png')"></span><span class="nm">الديك</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">200</span></button>
+      <button id="skin-red1" class="skin" onclick="buySkin('red1',300)"><span class="tg"></span><span class="pic" style="background-image:url('image/ox.png')"></span><span class="nm">الثور</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">300</span></button>
+      <button id="skin-green1" class="skin" onclick="buySkin('green1',400)"><span class="tg"></span><span class="pic" style="background-image:url('image/sheep.png')"></span><span class="nm">الخروف</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">400</span></button>
+      <button id="skin-gold1" class="skin" onclick="buySkin('gold1',450)"><span class="tg"></span><span class="pic" style="background-image:url('image/spider.png')"></span><span class="nm">العنكبوت</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">450</span></button>
+      <button id="skin-red2" class="skin" onclick="buySkin('red2',480)"><span class="tg"></span><span class="pic" style="background-image:url('image/elephant.png')"></span><span class="nm">الفيل</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">480</span></button>
+      <button id="skin-green2" class="skin" onclick="buySkin('green2',490)"><span class="tg"></span><span class="pic" style="background-image:url('image/cheetah.png')"></span><span class="nm">الفهد</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">490</span></button>
+      <button id="skin-gold2" class="skin" onclick="buySkin('gold2',500)"><span class="tg"></span><span class="pic" style="background-image:url('image/wolf.png')"></span><span class="nm">الذئب</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">500</span></button>
+      <button id="skin-gold3" class="skin" onclick="buySkin('gold3',530)"><span class="tg"></span><span class="pic" style="background-image:url('image/bear.png')"></span><span class="nm">الدب</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">530</span></button>
+      <button id="skin-gold4" class="skin" onclick="buySkin('gold4',570)"><span class="tg"></span><span class="pic" style="background-image:url('image/snake.png')"></span><span class="nm">الثعبان</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">570</span></button>
+      <button id="skin-gold5" class="skin" onclick="buySkin('gold5',600)"><span class="tg"></span><span class="pic" style="background-image:url('image/monster.png')"></span><span class="nm">الوحش</span><span class="pr"><img class="ci" src="image/coin-s.png" alt="">600</span></button>
+      </div>
 
-<div style="
-background:white;
-padding:20px;
-border-radius:20px;
-width:350px;
-text-align:center;
-">
+      <div class="shSec">🎁 الجوائز</div>
+      <div id="shopItems"></div>
 
-<h1>🛒 متجر اللعبة</h1>
-    <br><br>
-<h2>🛒 الشخصيات</h2>
-    <div class="buttons-container">
-    <button id="skin-red" onclick="buySkin('red',0)">الأسد : مجاني</button>
-    <button id="skin-green" onclick="buySkin('green',100)">النمر : 100 🐔</button>
-    <button id="skin-gold" onclick="buySkin('gold',200)">الديك : 200 🐔</button>
-    <button id="skin-red1" onclick="buySkin('red1',300)">الثور : 300 🐔</button>
-    <button id="skin-green1" onclick="buySkin('green1',400)">الخروف : 400 🐔</button>
-    <button id="skin-gold1" onclick="buySkin('gold1',450)">العنكبوت : 450 🐔</button>
-    <button id="skin-red2" onclick="buySkin('red2',480)">الفيل : 480 🐔</button>
-    <button id="skin-green2" onclick="buySkin('green2',490)">الفهد : 490 🐔</button>
-    <button id="skin-gold2" onclick="buySkin('gold2',500)">الذئب : 500 🐔</button>
-    <button id="skin-gold3" onclick="buySkin('gold3',530)">الدب : 530 🐔</button>
-    <button id="skin-gold4" onclick="buySkin('gold4',570)">الثعبان : 570 🐔</button>
-    <button id="skin-gold5" onclick="buySkin('gold5',600)">الوحش : 600 🐔</button>
-        
-</div>
-    <br><br>
+      <div class="shSec">🎒 مقتنياتي</div>
+      <div id="myItems"></div>
 
- 
-<h2>🎁 جوائز</h2>
-    <br>
-
-<div id="shopItems"></div>
-    <br><br>
- 
-<h3>🎁 مقتنياتي</h3>
- 
-<div id="myItems"></div>
-
-    <br><br>
-<h2>⚡ تطويرات</h2>
-    <br><br>
-<button onclick="upgradeSpeed()">
-⚡ زيادة السرعة (50 🐔)
-</button>
-    
-
-<div id="speedInfo"></div>
-    <br>
-    
-<button onclick="closeShop()">
-❌ إغلاق
-</button>
-
-</div>
-
+      <div class="shSec">⚡ تطويرات</div>
+      <div class="upCard">
+        <span class="ico">⚡</span>
+        <div id="speedInfo"></div>
+        <button class="gbtn buy" onclick="upgradeSpeed()">ترقية</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <audio id="sound1" src="audio/fireworks.mp3" style="display: none;"></audio>
@@ -354,21 +472,24 @@ text-align:center;
 
 <div id="game" class="screen">
 <div id="hud">
-<div>🤖 <span id="as">0</span>/8</div>
-<div>👤 <span id="hs">0</span>/8</div>
+<div class="chip ai"><span class="av" id="aiAv"></span><div class="mid"><span class="nm" id="aiName">الكمبيوتر</span><span class="bar"><i id="aiBar"></i></span></div><span class="sc"><b id="as">0</b>/8</span></div>
+<div class="vs">VS</div>
+<div class="chip me"><span class="av" id="humAv"></span><div class="mid"><span class="nm">أنت</span><span class="bar"><i id="humBar"></i></span></div><span class="sc"><b id="hs">0</b>/8</span></div>
 </div>
 
 <div id="human" class="player"></div>
 <div id="ai" class="player"></div>
 
-<div class="basket" style="left:20px"></div>
-<div class="basket" style="right:20px"></div>
+<div class="basket mine" style="left:20px"><span class="tag">أنت</span></div>
+<div class="basket theirs" style="right:20px"><span class="tag">الخصم</span></div>
 
 <div id="overlay">
 <div class="panel">
+<div id="resultIcon" class="ricon">🏆</div>
 <h1 id="result"></h1>
-<br><br>
-<button onclick="mainMenu()">🏠 الصفحة الرئيسية</button>
+<p id="resultSub" class="rsub"></p>
+<div id="rewardRow" class="rrow"><img src="image/coin-s.png" alt=""><b id="rewardNum">0</b></div>
+<button class="pbtn" onclick="mainMenu()">🏠 الصفحة الرئيسية</button>
 </div>
 </div>
 </div>
@@ -379,6 +500,8 @@ text-align:center;
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/identity.js"></script>
+<script src="js/coinbar.js"></script>
+<script src="js/menufx.js"></script>
 <script>
     let coins = Math.floor(Store.num("coins",0));
     let ownedSkins = Store.arr("ownedSkins",["red"]);
@@ -533,36 +656,11 @@ const owned =
 ownedRewards.includes(item.id);
 
 container.innerHTML+=`
-
-<div style="
-display:flex;
-justify-content:space-between;
-align-items:center;
-padding:10px;
-margin:10px 0;
-background:#f4f4f4;
-border-radius:12px;
-">
-
-<div>
-${item.name}
-<br>
-🐔 ${item.price}
+<div class="rw">
+<img class="rpic" src="${item.image}" alt="">
+<div class="rin"><b>${item.name}</b><span class="pr"><img class="ci" src="image/coin-s.png" alt=""> ${item.price}</span></div>
+<button class="gbtn ${owned?"dl":"buy"}" onclick="${owned?`downloadReward('${item.id}')`:`buyReward('${item.id}')`}">${owned?"⬇ تنزيل":"🛒 شراء"}</button>
 </div>
-
-<button onclick="
-${owned
-?`downloadReward('${item.id}')`
-:`buyReward('${item.id}')`
-}
-">
-
-${owned?"⬇ تنزيل":"🛒 شراء"}
-
-</button>
-
-</div>
-
 `;
 
 });
@@ -613,7 +711,7 @@ const cost = Math.floor(playerSpeed * 50);
 document.getElementById("speedInfo").innerHTML = `
 ⚡ السرعة الحالية: ${playerSpeed.toFixed(1)}
 <br>
-🐔 سعر الترقية القادمة: ${cost}
+<img class="ci" src="image/coin-s.png" alt=""> سعر الترقية القادمة: ${cost}
 `;
 
 }
@@ -667,7 +765,7 @@ a.click();
 const box =
 document.getElementById("myItems");
 
-box.innerHTML="";
+box.innerHTML = ownedRewards.length ? "" : '<p class="empty">لم تشترِ جوائز بعد</p>';
 
 ownedRewards.forEach(id=>{
 
@@ -675,14 +773,7 @@ const reward =
 rewards.find(r=>r.id===id);
 
 box.innerHTML+=`
-<div style="
-padding:8px;
-margin:5px;
-background:#e8ffe8;
-border-radius:10px;
-">
-${reward.name}
-</div>
+<div class="own"><img src="${reward.image}" alt=""><span>${reward.name}</span></div>
 `;
 
 });
@@ -756,6 +847,11 @@ ai.style.backgroundImage =
 ai.style.backgroundSize = "cover";
 
 ai.style.backgroundPosition = "center";
+try{
+  document.getElementById("aiAv").style.backgroundImage = `url('${currentEnemy.image}')`;
+  document.getElementById("aiName").textContent = currentEnemy.name;
+  document.getElementById("humAv").style.backgroundImage = human.style.backgroundImage;
+}catch(e){}
 
 
 ai.innerHTML = "";
@@ -959,7 +1055,6 @@ coins += currentEnemy.reward;
     updateCoins();
 
 
-text += ` ${currentEnemy.reward}+\n 🐔`;
 
 }else{
 
@@ -971,8 +1066,19 @@ safePlay(sound3);
 
 }
 
-document.getElementById("result")
-.textContent = text;
+const win = text.includes("مبروك");
+const panel = document.querySelector("#overlay .panel");
+panel.classList.toggle("win", win);
+panel.classList.toggle("lose", !win);
+document.getElementById("overlay").classList.toggle("lose", !win);
+document.getElementById("resultIcon").textContent = win ? "🏆" : "😞";
+document.getElementById("result").textContent = win ? "مبروك! فزت" : "فاز الكمبيوتر";
+document.getElementById("resultSub").textContent = win
+  ? ("تغلّبت على " + currentEnemy.name)
+  : "حاول مرة أخرى، الفوز قريب";
+const rr = document.getElementById("rewardRow");
+if(win){ document.getElementById("rewardNum").textContent = "+" + currentEnemy.reward; rr.style.display = "flex"; }
+else { rr.style.display = "none"; }
 
 document.getElementById("overlay")
 .style.display = "flex";
@@ -1013,6 +1119,7 @@ Store.set(
 "coins",
 coins
 );
+if(window.CoinBar) CoinBar.set(coins);
 
 const gameCoins =
 document.getElementById("menuCoinsValue");
@@ -1313,6 +1420,12 @@ document.addEventListener("visibilitychange",function(){
     if(document.hidden){ const c=document.getElementById("sound7"); if(c) c.pause(); }
     else if(running){ safePlay(document.getElementById("sound7")); }
 });
+try{ CoinBar.mount(document.getElementById("menuCoinsHost")); MenuFX.mount(document.getElementById("menu")); MenuFX.mount(document.getElementById("overlay")); CoinBar.mount(document.getElementById("shopCoins")); }catch(e){}
+(function(){
+  function bind(id,barId){ var e=document.getElementById(id), b=document.getElementById(barId); if(!e||!b) return;
+    new MutationObserver(function(){ b.style.width=Math.min(100,(parseInt(e.textContent,10)||0)/8*100)+"%"; }).observe(e,{childList:true,characterData:true,subtree:true}); }
+  bind("hs","humBar"); bind("as","aiBar");
+})();
 applySkin();
 updateCoins();
     

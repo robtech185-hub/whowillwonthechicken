@@ -1,116 +1,94 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طريقة لعب من سيربح الفروجة</title>
-
 <style>
-body {
-    margin: 0;
-    font-family: "Cairo", Arial;
-    background: linear-gradient(135deg, #ff6600);
-    color: white;
-    text-align: center;
-}
+@font-face{ font-family:'MyFont'; src:url('line-cartoon.ttf') format('truetype'); }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'MyFont',sans-serif; }
+.page{ position:relative; z-index:2; max-width:520px; margin:0 auto; min-height:100vh; min-height:100dvh;
+  padding:calc(66px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; }
+.logo{ height:clamp(120px,24vh,220px); width:auto; max-width:70vw; object-fit:contain; animation:float 4s ease-in-out infinite, glow 2.2s ease-in-out infinite alternate; }
+@keyframes float{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(-9px) rotate(1deg);} }
+@keyframes glow{ from{ filter:drop-shadow(0 0 10px rgba(255,200,60,.7)); } to{ filter:drop-shadow(0 0 26px rgba(255,160,30,.95)); } }
+h1{ font-size:30px; color:#ffd54a; text-shadow:0 3px 0 #8a4b00,0 0 22px rgba(255,180,0,.6); text-align:center; margin:6px 0 4px; }
+.sub{ color:#ffe9b0; font-size:18px; text-align:center; line-height:1.7; text-shadow:0 2px 6px #000; }
 
-/* العنوان */
-.header {
-    padding: 20px;
-    font-size: 30px;
-    font-weight: bold;
-    background: rgba(0,0,0,0.3);
-}
-
-/* الكارت */
-.card {
-    background: white;
-    color: black;
-    width: 88%;
-    max-width: 500px;
-    margin: 30px auto;
-    padding: 20px;
-    border-radius: 20px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-    animation: fadeIn 1s ease;
-}
-
-/* الخطوات */
-.step {
-    margin: 15px 0;
-    font-size: 18px;
-}
-
-/* زر */
-button {
-    padding: 12px 25px;
-    font-size: 18px;
-    border: none;
-    border-radius: 10px;
-    background: #ff8800;
-    color: white;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-button:hover {
-    background: #cc5200;
-    transform: scale(1.1);
-}
+.btn{ position:relative; overflow:hidden; border:none; cursor:pointer; color:#fff; width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+  font-size:24px; padding:18px; border-radius:20px; background:linear-gradient(180deg,#ff6a4d,#e8173f); text-shadow:0 2px 3px rgba(0,0,0,.45);
+  box-shadow:0 6px 0 rgba(0,0,0,.35),0 12px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35); transition:transform .15s, box-shadow .15s; }
+.btn:active{ transform:translateY(5px); box-shadow:0 1px 0 rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.4); }
+.btn::before{ content:""; position:absolute; top:0; bottom:0; width:45%; left:-70%; transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); animation:shine 3.4s ease-in-out infinite; }
+@keyframes shine{ 0%,50%{ left:-70%; } 100%{ left:140%; } }
+.btn.pulse{ animation:pulse 1.8s ease-in-out infinite; }
+@keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.035);} }
+.btn.gold{ background:linear-gradient(180deg,#ffe066,#ff9f1c); color:#4a2300; text-shadow:0 1px 0 rgba(255,255,255,.5); }
 
 /* شاشة البداية */
-#startScreen {
-    margin-top: 50px;
-}
-
+#startScreen{ width:100%; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+#startScreen .btn{ max-width:360px; }
 /* شاشة الشرح */
-#gameGuide {
-    display: none;
-}
-
-/* أنيميشن */
-@keyframes fadeIn {
-    from {opacity:0; transform:translateY(20px);}
-    to {opacity:1; transform:translateY(0);}
-}
+#gameGuide{ display:none; width:100%; margin-top:10px; }
+.steps{ list-style:none; display:flex; flex-direction:column; gap:12px; margin:14px 0 18px; }
+.step{ position:relative; display:flex; align-items:center; gap:14px; padding:14px 14px; border-radius:20px;
+  background:linear-gradient(180deg,rgba(60,34,8,.9),rgba(24,12,3,.92)); border:2px solid rgba(255,200,61,.7);
+  box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 16px rgba(255,190,40,.2); overflow:hidden; opacity:0; transform:translateY(22px); animation:rise .55s ease forwards; }
+.step:nth-child(1){ animation-delay:.05s; } .step:nth-child(2){ animation-delay:.2s; } .step:nth-child(3){ animation-delay:.35s; } .step:nth-child(4){ animation-delay:.5s; }
+@keyframes rise{ to{ opacity:1; transform:translateY(0);} }
+.step::after{ content:""; position:absolute; top:0; bottom:0; width:35%; left:-60%; transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent); animation:shine 5s ease-in-out infinite; }
+.num{ flex:0 0 46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; color:#5a2d00;
+  background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 55%,#e08a00); box-shadow:inset 0 -3px 5px rgba(120,60,0,.45),0 3px 6px rgba(0,0,0,.5); }
+.txt{ flex:1; font-size:18px; line-height:1.7; color:#fff6dc; text-shadow:0 2px 4px rgba(0,0,0,.6); }
+.txt b{ color:#ffd54a; }
+.ico{ font-size:34px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+.ci{ height:1.3em; width:1.3em; vertical-align:-.3em; object-fit:contain; }
+.reward .ico img{ width:44px; height:44px; object-fit:contain; animation:coinSway 2.4s ease-in-out infinite; }
+@keyframes coinSway{ 0%,70%,100%{ transform:rotate(0) scale(1);} 80%{ transform:rotate(-12deg) scale(1.12);} 90%{ transform:rotate(10deg) scale(1.12);} }
+@media (prefers-reduced-motion:reduce){ *{ animation-duration:.001s !important; animation-iteration-count:1 !important; } .step{ opacity:1; transform:none; } }
 </style>
-
+<link rel="stylesheet" href="css/theme.css">
 <script src="js/native.js"></script>
 </head>
-<body>
+<body class="themed">
+<div class="bgfx" id="bgfx"></div>
+<button class="backBtn fixedTop" onclick="goBack()"><span class="bk"></span>رجوع</button>
 
-<div class="header">🐔 من سيربح الفروجة</div>
+<div class="page">
+  <img class="logo" src="image/logo.png" alt="من سيربح الفروجة">
 
-<!-- شاشة البداية -->
-<div id="startScreen">
-    <h2>🎉 هل أنت مستعد للتحدي؟</h2>
-    <button onclick="showGuide()">ابدأ الشرح</button>
+  <!-- شاشة البداية -->
+  <div id="startScreen">
+    <h1>🎉 هل أنت مستعد للتحدي؟</h1>
+    <p class="sub">تعلّم طريقة اللعب في أربع خطوات سريعة</p>
+    <button class="btn pulse" onclick="showGuide()">ابدأ الشرح</button>
+  </div>
+
+  <!-- شاشة الشرح -->
+  <div id="gameGuide">
+    <h1>طريقة اللعب</h1>
+    <ol class="steps">
+      <li class="step"><span class="num">1</span><span class="txt">اذهب نحو <b>أول بيضة علوية</b> في الصف الذي أمامك</span><span class="ico">🎯</span></li>
+      <li class="step"><span class="num">2</span><span class="txt">امسك البيضة وضعها في <b>الصندوق</b> الخاص بك</span><span class="ico">🧺</span></li>
+      <li class="step"><span class="num">3</span><span class="txt">استمر حتى تنتهي من جمع البيض <b>قبل المنافس</b></span><span class="ico">🏃</span></li>
+      <li class="step reward"><span class="num">4</span><span class="txt">عند الفوز تربح عددًا من <b>العملات</b> وهي العملة الرسمية في اللعبة، وتستطيع شراء ما تريد من المتجر</span><span class="ico"><img src="image/coin-s.png" alt=""></span></li>
+    </ol>
+    <button class="btn gold pulse" onclick="startGame()">🚀 ابدأ اللعب</button>
+  </div>
 </div>
 
-<!-- شاشة الشرح -->
-<div id="gameGuide">
-    <div class="card">
-
-        <div class="step">اذهب 🎯 نحو أول بيضة علوية 🥚 في الصف الذي أمامك</div>
-        <div class="step">امسك البيضة وضعها في الصندوق 🧺 الخاص بك</div>
-        <div class="step">استمر 🏃 حتى تنتهي من جمع البيض قبل المنافس</div>
-        <div class="step">عند الفوز تربح عدد معين من الدجاج - العملة الرسمية 💵 - وتستطيع شراء 📢 ما تريد</div>
-
-        <button onclick="startGame()">🚀 ابدأ اللعب</button>
-
-    </div>
-</div>
-
+<script src="js/menufx.js"></script>
 <script>
+try{ MenuFX.mount(document.getElementById("bgfx")); }catch(e){}
 function showGuide(){
     document.getElementById("startScreen").style.display = "none";
     document.getElementById("gameGuide").style.display = "block";
+    window.scrollTo(0,0);
 }
-
-function startGame(){
-    window.location.href ="game.html";
-    
-}
+function startGame(){ window.location.href = "game.html"; }
+function goBack(){ window.location.href = "index.html"; }
 </script>
-
 </body>
 </html>
