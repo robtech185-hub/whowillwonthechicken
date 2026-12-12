@@ -1,0 +1,50 @@
+/* theme.css — هوية موحّدة: إصلاح وميض الضغط الأبيض + زر الرجوع + خلفية الصفحات الداخلية */
+
+/* ---- إزالة الخلفية البيضاء/الرمادية التي تظهر عند اللمس في أندرويد ---- */
+*{ -webkit-tap-highlight-color:rgba(0,0,0,0); -webkit-touch-callout:none; }
+html,body{ -webkit-tap-highlight-color:rgba(0,0,0,0); }
+button,a,[onclick],.btn,.tile,.dbtn,.mainBtn,.backBtn{
+  -webkit-tap-highlight-color:rgba(0,0,0,0); outline:none; touch-action:manipulation;
+  -webkit-user-select:none; user-select:none;
+}
+button{ -webkit-appearance:none; appearance:none; }
+button:focus,button:focus-visible,button:active,a:focus{ outline:none; }
+
+/* ---- زر الرجوع الاحترافي ---- */
+button.backBtn{
+  position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:9px; direction:rtl;
+  padding:5px 6px 5px 18px; border-radius:999px; font-size:18px; line-height:1; cursor:pointer; color:#ffe9a8;
+  border:2px solid #ffc83d; font-family:'MyFont',sans-serif; white-space:nowrap;
+  background:linear-gradient(180deg,rgba(70,40,10,.92),rgba(26,13,3,.94));
+  box-shadow:0 4px 0 rgba(0,0,0,.45), 0 8px 18px rgba(0,0,0,.45), 0 0 16px rgba(255,190,40,.35), inset 0 1px 0 rgba(255,255,255,.28);
+  text-shadow:0 2px 3px rgba(0,0,0,.6);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+button.backBtn .bk{
+  position:relative; width:34px; height:34px; border-radius:50%; flex:0 0 34px;
+  background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 55%,#e08a00);
+  box-shadow:inset 0 -3px 5px rgba(120,60,0,.45), 0 2px 5px rgba(0,0,0,.45);
+}
+/* سهم يُرسم بالـ CSS ويتجه لليمين (اتجاه الرجوع في العربية)، والزر في أعلى يمين الشاشة */
+button.backBtn .bk::before{
+  content:""; position:absolute; top:50%; left:50%; width:10px; height:10px;
+  border-top:3.5px solid #5a2d00; border-right:3.5px solid #5a2d00; border-radius:2px;
+  transform:translate(-65%,-50%) rotate(45deg); animation:bkNudge 1.8s ease-in-out infinite;
+}
+@keyframes bkNudge{ 0%,100%{ transform:translate(-65%,-50%) rotate(45deg);} 50%{ transform:translate(-30%,-50%) rotate(45deg);} }
+button.backBtn::after{
+  content:""; position:absolute; top:0; bottom:0; width:40%; left:-60%; transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent); animation:bkShine 4s ease-in-out infinite;
+}
+@keyframes bkShine{ 0%,60%{ left:-60%; } 100%{ left:140%; } }
+button.backBtn:active{ transform:translateY(4px); box-shadow:0 0 0 rgba(0,0,0,.45), 0 3px 8px rgba(0,0,0,.4), 0 0 10px rgba(255,190,40,.3), inset 0 1px 0 rgba(255,255,255,.2); }
+@media (hover:hover){ button.backBtn:hover{ transform:translateY(-2px); } }
+/* وضع التثبيت أعلى الصفحة */
+button.backBtn.fixedTop{ position:fixed; top:calc(10px + env(safe-area-inset-top)); right:12px; left:auto; z-index:9999; }
+
+/* ---- خلفية الصفحات الداخلية (التفاصيل/الفيديوهات) ---- */
+body.themed{ min-height:100vh; min-height:100dvh; background:#07061a url('../image/player.png') center/cover fixed no-repeat; color:#fff; direction:rtl; }
+body.themed::before{ content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 15%,rgba(255,190,60,.25),transparent 55%), linear-gradient(180deg,rgba(5,4,24,.62),rgba(5,4,24,.85)); }
+.bgfx{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+@media (prefers-reduced-motion:reduce){ button.backBtn *,button.backBtn::after{ animation:none !important; } }
