@@ -32,6 +32,7 @@
     P.App.addListener("backButton", function(){
       var page = (location.pathname.split("/").pop() || "index.html");
       if(page === "index.html"){ P.App.exitApp(); return; }
+      if(page === "tournament.html" && typeof tBack === "function"){ tBack(); return; }
       if(page !== "game.html"){ location.href = "index.html"; return; }
 
       var shop = document.getElementById("shop");
